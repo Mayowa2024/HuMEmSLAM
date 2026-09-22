@@ -481,12 +481,11 @@ monotonically increasing timestamps.
 
 - End-to-end semantic loop correction is proven, but general trajectory
   accuracy superiority over ORB-SLAM3 is not.
-- The stable-object vocabulary is limited by the deployed YOLO model.
+- The stable-object vocabulary is limited by the deployed fine-tuned YOLO model.
 - Semantic memory currently grows with stored keyframes.
 - OCR can be sparse, viewpoint-sensitive and expensive.
 - Scene-first preselection may miss candidates detectable only by objects/text.
 - TensorRT engines reduce portability.
-- HuMemSLAM cannot recover a place that has never been mapped.
 - Correct semantic candidates can still fail when geometry is insufficient.
 - The system lacks an independent appearance-robust geometric verifier;
   learned-feature recovery is future work.
