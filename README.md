@@ -12,6 +12,12 @@ optimisation. It proposes where the camera may have been observed previously;
 ORB-SLAM3 remains responsible for proving the hypothesis and estimating the
 camera/map transformation.
 
+## HuMem-VPR in action
+
+![HuMem-VPR campus replay showing static-object detections, semantic scores, ranked historical keyframes, and ORB-SLAM3 verification](assets/humem-vpr-demo.gif)
+
+On a sunny campus traversal, HuMem-VPR scores the current view against historical keyframes and proposes candidates for ORB-SLAM3 to verify. The replay shows a semantic proposal that passes the score threshold and is rejected by geometric verification.
+
 ## Motivation
 
 Geometry-centred SLAM can lose localisation under illumination, weather,
