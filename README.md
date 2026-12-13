@@ -1,6 +1,6 @@
 # HuMemSLAM
 
-HuMemSLAM is a semantic visual-place-recognition (VPR) extension for
+HuMem-VPR is a semantic visual-place-recognition (VPR) extension and HuMemSLAM is its integration in 
 ORB-SLAM3. It uses an EigenPlaces global descriptor to retrieve historical
 keyframes, then uses stable-object layout and object-grounded OCR as supporting
 evidence to rerank those candidates. Accepted semantic hypotheses are returned
