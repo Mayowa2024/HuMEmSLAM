@@ -159,7 +159,7 @@ must match the deployed model's underscore-separated class names.
 
 The paths below are examples. Substitute your own workspace locations.
 
-### 1. Build ORB-SLAM3
+### 1. Build HuMemSLAM_MODIFIED_ORB_SLAM3
 
 ```bash
 cd /path/to/ORB_SLAM3
