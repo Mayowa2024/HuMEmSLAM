@@ -159,15 +159,17 @@ must match the deployed model's underscore-separated class names.
 
 The paths below are examples. Substitute your own workspace locations.
 
-### 1. Build HuMemSLAM_MODIFIED_ORB_SLAM3
+### 1. Build the HuMemSLAM-modified ORB-SLAM3 fork
 
-```bash
-cd /path/to/ORB_SLAM3
-cmake -S . -B build
-cmake --build build --target ORB_SLAM3 -j1
-```
+Follow the [modified ORB-SLAM3 fork's prerequisites and build instructions](https://github.com/Mayowa2024/HuMemSLAM_MODIFIED_ORB_SLAM3#3-building-orb-slam3-library-and-examples)
+from inside that fork's checkout. Keep the checkout path handy for configuring
+the ROS wrapper.
 
 ### 2. Build messages and the ORB ROS wrapper
+
+Install [ROS 2 Humble and the development tools](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+first. The stereo wrapper and message packages must be available in your ROS
+workspace. This checkout does not bundle them.
 
 ```bash
 source /opt/ros/humble/setup.bash
@@ -178,6 +180,11 @@ colcon build --packages-select \
 ```
 
 ### 3. Build HuMemSLAM
+
+Run the build from the ROS workspace root that contains your HuMemSLAM
+package. The workspace needs the ROS packaging and launch files, including
+`setup.py` and `launch/`; if those are missing, bring them over from the
+development workspace before running `colcon`.
 
 ```bash
 source /opt/ros/humble/setup.bash
