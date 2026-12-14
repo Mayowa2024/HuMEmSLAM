@@ -213,6 +213,27 @@ python -m pip install -r requirements.txt
 Use CUDA-enabled PyTorch and TensorRT builds compatible with your machine.
 The optional PaddleOCR backend also requires PaddleOCR and PaddlePaddle.
 
+### 4. Build the model engines on the target GPU
+
+From the repository root, place the following files under `weights/`:
+
+- `humanSLAM_YOLO_seg.pt` (the fine-tuned checkpoint).
+- `resnet50_places365_embed.onnx` (the export with both logits and embedding).
+- `global_descriptors/eigenplaces_r18_512.onnx` if available. The exporter
+  can fetch the pretrained model if the ONNX file is absent.
+- `ocr_onnx/PP-OCRv5_mobile_det.onnx`, `ocr_onnx/en_PP-OCRv5_mobile_rec.onnx`,
+  and the recogniser's `ocr_onnx/inference.yml`.
+
+```bash
+python -m pip install onnx
+python tools/build_humemslam_engines.py
+```
+
+This command writes the engines under `weights/` and replaces existing engines
+with the same names. For PaddleOCR, pass `--skip-ocr` and set
+`ocr_backend: paddle` in the runtime YAML. Run the semantic node from the
+repository root so the YAML's relative model paths resolve.
+
 ### Run HuMem-VPR on a ROS image topic
 
 ```bash
