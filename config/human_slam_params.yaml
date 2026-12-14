@@ -1,0 +1,197 @@
+human_slam_node:
+  ros__parameters:
+
+    # Input image/keyframe topic.
+    # Later replace with ORB-SLAM3 keyframe image/custom message topic.
+    camera_source: "/camera/image_raw"
+    use_orb_slam_messages: true
+    orb_frame_topic: "/orbslam3/semantic_frame"
+    semantic_candidates_topic: "/human_slam/semantic_candidates"
+
+    # Scene classifier
+    scene_classifier_path: "weights/resnet50_places365_embed.engine"
+    scene_embedding_output: "embedding"
+    scene_logits_output: "logits"
+    scene_classifier_threshold: 0.5
+    scene_embedding_dim: 512
+    # Global VPR descriptor selected by the controlled robustness benchmark.
+    # Keep false until an engine wins the benchmark. Places365 continues to
+    # provide scene categories even when a VPR engine supplies the embedding.
+    global_descriptor_enabled: true
+    global_descriptor_name: "eigenplaces_r18_512"
+    global_descriptor_engine_path: "weights/global_descriptors/eigenplaces_r18_512.engine"
+    global_descriptor_input_height: 320
+    global_descriptor_input_width: 320
+    global_descriptor_input_name: "images"
+    global_descriptor_output_name: "descriptor"
+    # Lightweight Places365 top-k context; independently switchable for ablation.
+    use_scene_category: true
+    scene_category_weight: 0.10
+    scene_category_top_k: 3
+
+    # YOLO segmentation
+    yolo_model_path: "weights/humanSLAM_YOLO_seg.engine"
+    yolo_confidence_threshold: 0.5
+    yolo_box_geometry_fallback: true
+
+    # OCR
+    ocr_confidence_threshold: 0.5
+    ocr_language: "en"
+    ocr_use_gpu: true
+    ocr_use_angle_cls: true
+    ocr_show_log: false
+    ocr_enabled: true
+    # Prebuilt PP-OCRv5 detector/recogniser engines. Paddle remains available
+    # by changing this to "paddle"; engines must be rebuilt on another GPU.
+    ocr_backend: "tensorrt"
+    ocr_detector_engine_path: "weights/ocr_onnx/PP-OCRv5_mobile_det.engine"
+    ocr_recognizer_engine_path: "weights/ocr_onnx/en_PP-OCRv5_mobile_rec.engine"
+    ocr_recognizer_yaml_path: "weights/ocr_onnx/inference.yml"
+    ocr_warmup_on_start: true
+    ocr_keyframe_interval: 5
+    ocr_max_objects_per_keyframe: 3
+    ocr_classes: ["building", "advertisement_sign", "store_sign", "information_sign", "traffic_sign"]
+    # Explicit signs trigger OCR whenever detected. Broad regions such as
+    # buildings remain controlled by ocr_keyframe_interval.
+    ocr_always_classes: ["advertisement_sign", "store_sign", "information_sign", "traffic_sign"]
+    ocr_enable_mkldnn: false
+    ocr_cpu_threads: 4
+    ocr_text_det_limit_side_len: 640
+    # Reject tiny/unfocused crops and submit the surviving crop set to
+    # PaddleOCR in one call per semantic keyframe.
+    # Restored legacy HumanSLAM crop behaviour used by the original external
+    # VPR aggregate. TensorRT replaces Paddle only; filtering/batching is off.
+    ocr_min_crop_side: 1
+    ocr_min_crop_pixels: 1
+    ocr_min_sharpness: 0.0
+    ocr_batch_enabled: false
+    building_ocr_tile_size: 4096
+    building_ocr_tile_overlap: 0.0
+    building_ocr_max_tiles: 1
+    # Keep false for the reference Paddle-GPU measurement; the matched short
+    # benchmark enables TensorRT FP16 only after backend construction passes.
+    ocr_enable_hpi: false
+    ocr_use_tensorrt: false
+    ocr_tensorrt_precision: "fp16"
+    # Reuse OCR from a recent same-class landmark and only re-read it when a
+    # substantially better crop arrives, the cache expires, or a failed read
+    # reaches its retry interval. This preserves text evidence while avoiding
+    # repeated OCR calls on the same sign/building.
+    ocr_cache_enabled: false
+    ocr_cache_max_frame_gap: 20
+    ocr_cache_centroid_threshold: 0.20
+    ocr_cache_area_ratio: 3.0
+    ocr_cache_refresh_interval: 20
+    ocr_cache_retry_interval: 5
+    ocr_cache_quality_gain: 1.35
+    ocr_cache_max_entries: 256
+
+    # Keep only stable/static landmark classes.
+    # IMPORTANT: update these to match the exact class names printed by your YOLO model.
+    stable_classes: ["building", "bridge", "advertisement_sign", "store_sign", "information_sign", "traffic_sign", "traffic_light", "wall", "fence", "guard_rail", "tunnel", "street_light", "pole"]
+
+    # OCR crop settings
+    crop_margin: 10
+    # Controlled 4Seasons test: rectangular crops read "12%" at 0.95--0.997;
+    # mask-isolated versions returned no text.
+    isolate_mask_for_ocr: false
+
+    # Keep ROS callbacks responsive and discard stale semantic work.
+    async_processing: true
+    semantic_queue_size: 1
+    verbose_detections: false
+
+    # Retrieve globally by scene, then apply full hierarchical fusion to top K.
+    candidate_top_k: 25
+    # The CARLA post-prefilter run retained 99.82% Recall@5. Only these five
+    # receive object-spatial/text/neighbourhood reranking.
+    candidate_rerank_top_k: 25
+    # Exclude recent/local keyframes; this route is for genuine historical loops.
+    candidate_min_keyframe_separation: 100
+    candidate_response_count: 5
+    semantic_ambiguity_margin: 0.05
+    # Degraded queries can lose object/text detections while EigenPlaces still
+    # returns a coherent historical frame cluster. Submit only the cluster's
+    # top candidate to unchanged ORB geometry at the scene-only capped score.
+    weak_scene_consensus_enabled: true
+    weak_scene_consensus_threshold: 0.55
+    weak_scene_consensus_top_k: 5
+    weak_scene_consensus_min_support: 3
+    weak_scene_consensus_cluster_width_frames: 30
+    # While tracking is OK, query historical keyframes every Nth ORB keyframe.
+    # RECENTLY_LOST/LOST recovery queries always run immediately.
+    periodic_loop_keyframe_interval: 5
+
+    # Math model weights
+    w_scene: 0.3
+    w_object: 0.3
+    w_text: 0.4
+    # Selected fusion: EigenPlaces/scene is the primary hypothesis; object and
+    # text evidence provide bounded corroboration. Use tri_layer only to
+    # reproduce the legacy denominator-based ablation.
+    fusion_mode: scene_support
+    object_support_gain: 0.15
+    text_support_gain: 0.25
+    use_scene: true
+    use_object: true
+    use_text: true
+
+    # Local semantic neighbourhood: enrich the centre keyframe using its two
+    # preceding semantic keyframes. Confidence decay prevents inherited
+    # evidence from overriding a direct centre-frame observation.
+    semantic_neighborhood_enabled: false
+    semantic_neighborhood_weights: [1.0, 0.6, 0.3]
+    semantic_neighborhood_merge_distance: 0.15
+    relative_layout_weight: 0.0
+    relative_layout_sigma: 0.25
+    semantic_persistence_gain: 0.0
+    # Cache EigenPlaces descriptors for detected object crops. Historical
+    # same-class vectors widen the scene shortlist when a perturbed query loses
+    # its current YOLO detection; normal HumanSLAM scoring and ORB geometry are
+    # still required. Switch off for the latency/recall ablation baseline.
+    object_embedding_enabled: false
+    object_embedding_max_objects: 8
+    object_embedding_candidate_top_k: 5
+    object_appearance_weight: 0.35
+
+    # Experimental DINOv2 landmark-instance route. It is deliberately off in
+    # the selected system until controlled pooling tests and a matched full-run
+    # ablation demonstrate a recall gain within the 20--45 ms target.
+    dino_object_enabled: false
+    dino_engine_config: "weights/dinov2/dinov2_vits14_dense_448.json"
+    dino_pooling: "mask"
+    dino_keyframe_interval: 2
+    dino_skip_on_ocr_keyframe: true
+    dino_history_length: 3
+    dino_temporal_decay: 0.70
+    dino_track_similarity_threshold: 0.75
+    dino_track_centroid_threshold: 0.35
+    dino_similarity_threshold: 0.80
+    dino_similarity_margin: 0.05
+    dino_min_consensus_tracks: 2
+    dino_candidate_top_k: 2
+    dino_candidate_cluster_width: 30
+    dino_search_neighbors_per_track: 5
+    dino_single_landmark_classes: ["advertisement_sign", "store_sign", "information_sign", "traffic_sign"]
+    dino_candidate_classes: ["building", "bridge", "advertisement_sign", "store_sign", "information_sign", "traffic_sign", "tunnel"]
+
+    # Generic infrastructure repeats across unrelated roads and therefore
+    # contributes less than distinctive signs and landmark structures.
+    object_class_weights: ["building:1.0", "bridge:1.0", "advertisement_sign:1.0", "store_sign:1.0", "information_sign:1.0", "traffic_sign:1.0", "traffic_light:1.0", "wall:1.0", "fence:1.0", "guard_rail:1.0", "tunnel:1.0", "street_light:1.0", "pole:1.0"]
+
+    # Object geometry matching
+    sigma_mask: 0.25
+    lambda_area: 1.0
+
+    # Text matching gate
+    text_geom_threshold: 0.1
+    text_conflict_floor: 0.25
+
+    # Recovery thresholds
+    # Only candidates strictly greater than this score are sent to ORB-SLAM3.
+    semantic_threshold: 0.70
+    # Frozen Business School validation selected separate non-scene ablation
+    # thresholds. Full tri-layer and scene-enabled configurations remain 0.70.
+    object_only_threshold: 0.625
+    object_text_threshold: 0.600
+    geom_inlier_threshold: 30

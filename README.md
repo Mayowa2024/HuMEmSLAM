@@ -1,6 +1,6 @@
 # HuMemSLAM
 
-HuMem-VPR is a semantic visual-place-recognition (VPR) extension and HuMemSLAM is its integration in 
+HuMemSLAM is a semantic visual-place-recognition (VPR) extension for
 ORB-SLAM3. It uses an EigenPlaces global descriptor to retrieve historical
 keyframes, then uses stable-object layout and object-grounded OCR as supporting
 evidence to rerank those candidates. Accepted semantic hypotheses are returned
@@ -84,7 +84,7 @@ HuMemSLAM is used as an `ament_python` package named `slam`:
 ```text
 ros2_ws/
   src/
-    slam/
+    HuMEmSLAM/
       cognitive_math_model.py
       human_slam_node.py
       global_place_descriptor.py
@@ -95,14 +95,16 @@ ros2_ws/
       test/
       package.xml
       setup.py
+      launch/
+      ros2_dependencies/
 ```
 
 The integrated system also needs:
 
 - the
-  [HuMemSLAM-modified ORB-SLAM3 core](https://github.com/Mayowa2024/HUMAN_SLAM_MODIFIED_ORB_SLAM3);
-- the `orbslam3_zed_stereo` ROS 2 wrapper; and
-- the `human_slam_interfaces` message package.
+  [HuMemSLAM-modified ORB-SLAM3 core](https://github.com/Mayowa2024/HuMemSLAM_MODIFIED_ORB_SLAM3);
+- the `orbslam3_zed_stereo` ROS 2 wrapper and `human_slam_interfaces`
+  message package bundled under `ros2_dependencies/`.
 
 Local `external/` links may be used to browse those repositories together, but
 they are not portable dependencies and are not required by Python imports.
@@ -157,48 +159,66 @@ must match the deployed model's underscore-separated class names.
 
 ## Build
 
-The paths below are examples. Substitute your own workspace locations.
+These commands assume Ubuntu 22.04 and both repositories cloned under
+`~/Downloads`. Adjust the paths if you cloned them elsewhere.
+
+```bash
+cd ~/Downloads
+git clone https://github.com/Mayowa2024/HuMEmSLAM.git
+git clone https://github.com/Mayowa2024/HuMemSLAM_MODIFIED_ORB_SLAM3.git
+```
+
+Skip the clone commands for repositories you already have.
 
 ### 1. Build the HuMemSLAM-modified ORB-SLAM3 fork
 
-Follow the [modified ORB-SLAM3 fork's prerequisites and build instructions](https://github.com/Mayowa2024/HuMemSLAM_MODIFIED_ORB_SLAM3#3-building-orb-slam3-library-and-examples)
-from inside that fork's checkout. Keep the checkout path handy for configuring
-the ROS wrapper.
+Follow the [modified ORB-SLAM3 fork's prerequisites and build instructions](https://github.com/Mayowa2024/HuMemSLAM_MODIFIED_ORB_SLAM3#3-building-orb-slam3-library-and-examples).
+Once the build succeeds, use that checkout as `ORB_SLAM3_ROOT` in the next step.
 
-### 2. Build messages and the ORB ROS wrapper
+### 2. Build the ROS packages
 
-Install [ROS 2 Humble and the development tools](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
-first. The stereo wrapper and message packages must be available in your ROS
-workspace. This checkout does not bundle them.
+If ROS 2 Humble is missing, follow the [Ubuntu installation guide](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+to enable the ROS APT repository, then install `ros-humble-ros-base` and
+`ros-dev-tools`. The second package provides the build tooling.
+
+Run the following from the **HuMEmSLAM** checkout. The two paths under
+`ros2_dependencies/` are relative to this directory. Check that the package
+files exist before running `colcon`.
 
 ```bash
 source /opt/ros/humble/setup.bash
-cd /path/to/orbslam3_ros2_ws
-colcon build --packages-select \
-  human_slam_interfaces orbslam3_zed_stereo \
-  --allow-overriding human_slam_interfaces
+cd ~/Downloads/HuMEmSLAM
+ls setup.py ros2_dependencies/{human_slam_interfaces,orbslam3_zed_stereo}/package.xml
+export ORB_SLAM3_ROOT="$HOME/Downloads/HuMemSLAM_MODIFIED_ORB_SLAM3"
+rosdep install --from-paths . ros2_dependencies/human_slam_interfaces \
+  ros2_dependencies/orbslam3_zed_stereo --ignore-src -y
+colcon build --paths . ros2_dependencies/human_slam_interfaces \
+  ros2_dependencies/orbslam3_zed_stereo &&
+source install/setup.bash
 ```
 
-### 3. Build HuMemSLAM
+If `rosdep` has never been configured on this PC, run `sudo rosdep init`
+once and then `rosdep update` before the dependency-install command above.
+The build should report **3 packages finished**.
 
-Run the build from the ROS workspace root that contains your HuMemSLAM
-package. The workspace needs the ROS packaging and launch files, including
-`setup.py` and `launch/`; if those are missing, bring them over from the
-development workspace before running `colcon`.
+### Run HuMem-VPR on a ROS image topic
 
 ```bash
-source /opt/ros/humble/setup.bash
-source /path/to/orbslam3_ros2_ws/install/setup.bash
-cd /path/to/ros2_ws
-colcon build --packages-select slam --symlink-install
+ros2 launch slam human_slam.launch.py use_orb_slam_messages:=false \
+  camera_source:=/camera/image_raw
 ```
 
-Source both overlays in every new terminal:
+Run from the repository root for the bundled YAML's relative model paths, or
+pass `config:=/absolute/path/to/params.yaml` with absolute paths to the engines
+and the OCR recogniser's `inference.yml`. The image-topic mode emits ranked
+matches on `/human_slam/semantic_candidates` and needs the ROS message package.
+To build it without the ORB wrapper, omit the wrapper path from `colcon build --paths`.
+
+Source the ROS underlay and the package overlay in each new terminal:
 
 ```bash
 source /opt/ros/humble/setup.bash
-source /path/to/orbslam3_ros2_ws/install/setup.bash
-source /path/to/ros2_ws/install/setup.bash
+source /path/to/HuMEmSLAM/install/setup.bash
 ```
 
 ## Configuration
@@ -276,7 +296,7 @@ The recommended reproducible interface records commands, configuration, raw
 events, video inputs and available post-run metrics automatically:
 
 ```bash
-cd /path/to/ros2_ws/src/slam/slam
+cd /path/to/HuMEmSLAM
 python3 tools/run_offline_benchmark.py \
   --dataset /path/to/sequence \
   --settings /path/to/orb_stereo_settings.yaml \

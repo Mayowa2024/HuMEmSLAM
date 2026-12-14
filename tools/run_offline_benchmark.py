@@ -20,12 +20,12 @@ from monitor_hardware import HardwareMonitor
 
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_ORB_SLAM3 = Path(
-    os.environ.get("ORB_SLAM3_ROOT", ROOT / "external/ORB_SLAM3")
+    os.environ.get("ORB_SLAM3_ROOT", Path.home() / "ORB_SLAM3")
 )
 DEFAULT_ORB_WRAPPER = Path(
     os.environ.get(
         "ORB_SLAM3_ROS2_WRAPPER",
-        ROOT / "external/orbslam3_ros2_ws/src/orbslam3_zed_stereo",
+        ROOT / "ros2_dependencies/orbslam3_zed_stereo",
     )
 )
 DEFAULT_VOCABULARY = Path(
@@ -37,7 +37,7 @@ DEFAULT_VOCABULARY = Path(
 DEFAULT_CONFIG = Path(
     os.environ.get(
         "HUMEMSLAM_CONFIG",
-        ROOT.parent / "config/human_slam_params.yaml",
+        ROOT / "config/human_slam_params.yaml",
     )
 )
 
@@ -144,6 +144,7 @@ def run_logged(command: list[str], log: Path, env=None, monitor_interval=5.0) ->
             for line in process.stdout:
                 sys.stdout.write(line)
                 stream.write(line)
+                stream.flush()
             code = process.wait()
             return code
         finally:
@@ -262,6 +263,11 @@ def run_mode(args, human: bool):
     code = run_logged(command, run_dir / "console.log", env=os.environ.copy())
     if code:
         raise SystemExit(f"{name} launch failed with code {code}; see {run_dir/'console.log'}")
+    if human:
+        with (run_dir / "console.log").open(encoding="utf-8", errors="replace") as log:
+            if any("[ERROR] [human_slam_node-" in line and "process has died" in line
+                   for line in log):
+                raise SystemExit(f"HuMemSLAM node crashed; see {run_dir/'console.log'}")
     for required in ("trajectory_kitti.txt", "trajectory_frame_ids.csv",
                      "orb_events.csv", "orb_keyframes.csv",
                      "orb_latency.csv", "orb_tracked_features.csv"):
