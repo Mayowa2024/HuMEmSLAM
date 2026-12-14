@@ -1,0 +1,7 @@
+-r requirements.txt
+
+# TensorRT 11 FP16 YOLO export uses ModelOpt to convert the ONNX graph.
+onnx
+onnxslim>=0.1.78
+nvidia-modelopt[onnx]>=0.44
+packaging>=26.2

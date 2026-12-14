@@ -225,7 +225,8 @@ From the repository root, place the following files under `weights/`:
   and the recogniser's `ocr_onnx/inference.yml`.
 
 ```bash
-python -m pip install onnx
+python -m pip install --upgrade pip setuptools wheel
+python -m pip install -r requirements-export.txt
 python tools/build_humemslam_engines.py
 ```
 
