@@ -1,74 +1,30 @@
+# Python
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.venv/
 
+# ROS 2 build outputs
 build/
 install/
 log/
-results/
-test_results/
-test_scenarios/
-training_data/
-runs/
-dissertation/build/
-validation_results/
 
-teleopbike_experiments/
+# Datasets and experiment outputs
+/results/
+/test_results/
+/test_scenarios/
+/training_data/
+/runs/
+/validation_results/
 
-presentation_assets/
-paper_export/
-dissertation/
+# Machine-local dependency checkouts
+/external/
 
-docs/*
-todo-add_to_report.txt
-limitations.txt
-model.markdown.out
-
-dissertation/*.aux
-dissertation/*.bbl
-dissertation/*.bcf
-dissertation/*.lof
-dissertation/*.log
-dissertation/*.lot
-dissertation/*.out
-dissertation/*.pdf
-dissertation/*.run.xml
-dissertation/*.synctex.gz
-dissertation/*.toc
-dissertation/*.xdv
-dissertation/chapters/*.aux
-
-.agents/
-.codex/
-.vscode/
-.idea/
-
-external/
-
-docs/DEFENCE_MANUAL_PRIVATE.md
-docs/METHODOLOGY.docx
-tools/generate_methodology_docx.py
-tools/add_campus_condition_labels.py
-tools/build_campus_supplementary_video.py
-tools/build_campus_validation_clips.py
-tools/build_math_model_pdf.py
-tools/generate_carla_appearance_variation_assets.py
-tools/generate_humemslam_carla_robustness.py
-tools/generate_kitti_vpr_presentation_assets.py
-tools/repair_kitti06_campaign.py
-
-tools/*.png
-tools/*.jpg
-tools/*.jpeg
-tools/*.mp4
-
-weights/*.engine
-weights/*.engine.json
-weights/*.onnx
-weights/*.pt
-weights/**/*.engine
-weights/**/*.onnx
-weights/**/*.pt
-weights/**/*.ckpt
-weights/**/*.profile
-yolo*.pt
+# Model binaries and generated inference artifacts
+/weights/**/*.engine
+/weights/**/*.engine.json
+/weights/**/*.onnx
+/weights/**/*.pt
+/weights/**/*.ckpt
+/weights/**/*.profile
+/yolo*.pt
