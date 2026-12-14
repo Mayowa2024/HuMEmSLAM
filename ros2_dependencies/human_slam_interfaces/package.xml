@@ -5,7 +5,7 @@
   <name>human_slam_interfaces</name>
   <version>0.1.0</version>
   <description>ROS 2 messages exchanged by ORB-SLAM3 and HumanSLAM.</description>
-  <maintainer email="teleopbike@gmail.com">teleopbike</maintainer>
+  <maintainer email="samadebambo@gmail.com">teleopbike</maintainer>
   <license>Apache-2.0</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

@@ -4,7 +4,7 @@
   <name>orbslam3_zed_stereo</name>
   <version>0.0.0</version>
   <description>TODO: Package description</description>
-  <maintainer email="teleopbike@gmailc.com">teleopbike</maintainer>
+  <maintainer email="samadebambo@gmail.com">teleopbike</maintainer>
   <license>TODO: License declaration</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
