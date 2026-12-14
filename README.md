@@ -191,7 +191,7 @@ cd ~/Downloads/HuMEmSLAM
 ls setup.py ros2_dependencies/{human_slam_interfaces,orbslam3_zed_stereo}/package.xml
 export ORB_SLAM3_ROOT="$HOME/Downloads/HuMemSLAM_MODIFIED_ORB_SLAM3"
 rosdep install --from-paths . ros2_dependencies/human_slam_interfaces \
-  ros2_dependencies/orbslam3_zed_stereo --ignore-src --skip-keys ament_python -y &&
+  ros2_dependencies/orbslam3_zed_stereo --ignore-src -y &&
 PYTHONNOUSERSITE=1 colcon build --paths . ros2_dependencies/human_slam_interfaces \
   ros2_dependencies/orbslam3_zed_stereo &&
 source install/setup.bash
