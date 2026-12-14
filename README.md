@@ -201,6 +201,18 @@ If `rosdep` has never been configured on this PC, run `sudo rosdep init`
 once and then `rosdep update` before the dependency-install command above.
 The build should report **3 packages finished**.
 
+### 3. Install the HuMem-VPR Python runtime dependencies
+
+From the HuMemSLAM repository root, run this with the Python interpreter
+that will run HuMem-VPR:
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+Use CUDA-enabled PyTorch and TensorRT builds compatible with your machine.
+The optional PaddleOCR backend also requires PaddleOCR and PaddlePaddle.
+
 ### Run HuMem-VPR on a ROS image topic
 
 ```bash

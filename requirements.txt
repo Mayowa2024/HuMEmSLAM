@@ -1,0 +1,8 @@
+# Keep NumPy 1.x for Ubuntu 22.04's ROS Humble cv_bridge binaries.
+numpy==1.26.4
+opencv-python==4.11.0.86
+scipy==1.15.3
+ultralytics==8.4.63
+onnxruntime-gpu==1.22.0
+pyclipper
+PyYAML
